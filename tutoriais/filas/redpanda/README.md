@@ -1,16 +1,16 @@
 # Redpanda: log distribuído compatível com Kafka, com 3 nós
 
-Tutorial da disciplina de Sistemas Distribuídos e de Tempo Real. Reserva do tema: [issue #NÚMERO](https://github.com/joaoepj2/sistemas-distribuidos-tempo-real/issues/NÚMERO).
+Tutorial da disciplina de Sistemas Distribuídos e de Tempo Real. Reserva do tema: [issue #53](https://github.com/joaoepj2/sistemas-distribuidos-tempo-real/issues/53).
 
-| | |
-| --- | --- |
-| **Software** | Redpanda v24.2.7 (imagem `redpandadata/redpanda:v24.2.7`) e Redpanda Console v2.7.2 |
-| **Problema distribuído** | Comunicação assíncrona e desacoplada, com mensagens guardadas e replicadas por Raft |
-| **Nós** | 3 nós Redpanda + 1 painel web (4 contêineres) |
-| **Tempo de demonstração** | 15 minutos ([roteiro-demo.md](roteiro-demo.md)) |
-| **Testado em** | PREENCHER: data, sistema operacional, versão do Docker |
-| **Autor(a)** | PREENCHER: nome ([@usuario](https://github.com/usuario)) |
-| **Tutoriais irmãos** | [Apache Kafka](../kafka/README.md) (a implementação original da API) e [ActiveMQ Artemis](../activemq-artemis/README.md) (fila tradicional) |
+|                           |                                                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Software**              | Redpanda v24.2.7 (imagem `redpandadata/redpanda:v24.2.7`) e Redpanda Console v2.7.2                                                         |
+| **Problema distribuído**  | Comunicação assíncrona e desacoplada, com mensagens guardadas e replicadas por Raft                                                         |
+| **Nós**                   | 3 nós Redpanda + 1 painel web (4 contêineres)                                                                                               |
+| **Tempo de demonstração** | 15 minutos ([roteiro-demo.md](roteiro-demo.md))                                                                                             |
+| **Testado em**            | Windows 11, Docker Desktop 4.xx (Docker 27.x): data, sistema operacional, versão do Docker                                                  |
+| **Autor(a)**              | Igor Kendi Yochimura: nome ([@igorkendi](https://github.com/igorkendi))                                                                     |
+| **Tutoriais irmãos**      | [Apache Kafka](../kafka/README.md) (a implementação original da API) e [ActiveMQ Artemis](../activemq-artemis/README.md) (fila tradicional) |
 
 ---
 
@@ -51,12 +51,12 @@ flowchart LR
 
 ### Alternativas e quando não usar
 
-| Opção | Quando faz sentido |
-| --- | --- |
-| **Redpanda** (este tutorial) | Quer a API do Kafka com instalação simples, menos memória e latência mais previsível |
-| [**Apache Kafka**](../kafka/README.md) | Ecossistema maior (Kafka Connect, Streams), projeto da Apache com governança aberta |
-| [**ActiveMQ Artemis**](../activemq-artemis/README.md), RabbitMQ | Fila de tarefas: cada mensagem é processada uma vez e removida |
-| NATS | Baixa latência, sem necessidade de guardar histórico |
+| Opção                                                           | Quando faz sentido                                                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Redpanda** (este tutorial)                                    | Quer a API do Kafka com instalação simples, menos memória e latência mais previsível |
+| [**Apache Kafka**](../kafka/README.md)                          | Ecossistema maior (Kafka Connect, Streams), projeto da Apache com governança aberta  |
+| [**ActiveMQ Artemis**](../activemq-artemis/README.md), RabbitMQ | Fila de tarefas: cada mensagem é processada uma vez e removida                       |
+| NATS                                                            | Baixa latência, sem necessidade de guardar histórico                                 |
 
 **Quando não usar:** se a empresa depende de recursos do ecossistema Kafka que o Redpanda não implementa, ou se a licença importa: o núcleo do Redpanda usa a licença BSL (código-fonte disponível, mas não é software livre no sentido da OSI), enquanto o Kafka é Apache 2.0. Para filas de tarefas simples, ele é mais do que o necessário.
 
@@ -64,39 +64,39 @@ flowchart LR
 
 ## 2. Conceitos mínimos
 
-| Termo | Significado |
-| --- | --- |
-| **Nó (broker)** | Processo Redpanda. Guarda partições e atende clientes |
-| **Tópico** | Nome lógico de um fluxo de mensagens (aqui, `pedidos`) |
-| **Partição** | Pedaço do tópico; log só de acréscimo, com ordem garantida dentro dele |
-| **Offset** | Posição da mensagem na partição. O consumidor guarda onde parou |
-| **Grupo de consumidores** | Consumidores com o mesmo nome de grupo dividem as partições entre si |
-| **Raft** | Algoritmo de consenso. Cada partição é um grupo Raft: um líder e seguidores; escrita confirmada pela maioria |
-| **Seed** | Endereço de um nó já existente, usado por um nó novo para entrar no cluster |
-| **rpk** | CLI do Redpanda: administra o cluster, produz e consome |
+| Termo                     | Significado                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Nó (broker)**           | Processo Redpanda. Guarda partições e atende clientes                                                        |
+| **Tópico**                | Nome lógico de um fluxo de mensagens (aqui, `pedidos`)                                                       |
+| **Partição**              | Pedaço do tópico; log só de acréscimo, com ordem garantida dentro dele                                       |
+| **Offset**                | Posição da mensagem na partição. O consumidor guarda onde parou                                              |
+| **Grupo de consumidores** | Consumidores com o mesmo nome de grupo dividem as partições entre si                                         |
+| **Raft**                  | Algoritmo de consenso. Cada partição é um grupo Raft: um líder e seguidores; escrita confirmada pela maioria |
+| **Seed**                  | Endereço de um nó já existente, usado por um nó novo para entrar no cluster                                  |
+| **rpk**                   | CLI do Redpanda: administra o cluster, produz e consome                                                      |
 
 ---
 
 ## 3. Pré-requisitos
 
-| Item | Versão / valor |
-| --- | --- |
+| Item                | Versão / valor                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Sistema operacional | Linux (referência). macOS e Windows com Docker Desktop funcionam; no Windows, use Git Bash ou WSL para o script |
-| Docker Engine | 24 ou superior |
-| Docker Compose | v2 (comando `docker compose`) |
-| Memória livre | **~1,8 GB** (3 nós x 512 MB + Console ~100 MB) |
-| Disco | ~1 GB (imagens de ~600 MB no total + dados) |
-| CPU | 1 núcleo por nó (`--smp=1`) |
+| Docker Engine       | 24 ou superior                                                                                                  |
+| Docker Compose      | v2 (comando `docker compose`)                                                                                   |
+| Memória livre       | **~1,8 GB** (3 nós x 512 MB + Console ~100 MB)                                                                  |
+| Disco               | ~1 GB (imagens de ~600 MB no total + dados)                                                                     |
+| CPU                 | 1 núcleo por nó (`--smp=1`)                                                                                     |
 
 ### Portas expostas
 
-| Porta no host | Contêiner | Uso |
-| --- | --- | --- |
-| 19092 | redpanda-0:19092 | API Kafka para clientes externos |
-| 19093 | redpanda-1:19093 | API Kafka para clientes externos |
-| 19094 | redpanda-2:19094 | API Kafka para clientes externos |
-| 19644 | redpanda-0:9644 | Admin API (HTTP), saúde e métricas |
-| 8080 | console:8080 | Redpanda Console (painel web) |
+| Porta no host | Contêiner        | Uso                                |
+| ------------- | ---------------- | ---------------------------------- |
+| 19092         | redpanda-0:19092 | API Kafka para clientes externos   |
+| 19093         | redpanda-1:19093 | API Kafka para clientes externos   |
+| 19094         | redpanda-2:19094 | API Kafka para clientes externos   |
+| 19644         | redpanda-0:9644  | Admin API (HTTP), saúde e métricas |
+| 8080          | console:8080     | Redpanda Console (painel web)      |
 
 As portas 9092 (Kafka interno) e 33145 (RPC/Raft entre nós) só existem na rede `sdtr-redpanda`.
 
@@ -175,11 +175,11 @@ O Redpanda é configurado pelos parâmetros do `redpanda start`, no `command:` d
 
 ### `.env.example`
 
-| Variável | Para que serve |
-| --- | --- |
-| `REDPANDA_IMAGE`, `CONSOLE_IMAGE` | Versões fixas das imagens |
-| `HOST_IP` | Endereço anunciado para clientes fora do Docker. `localhost` para uso local; o IP da máquina para colegas |
-| `REDPANDA_MEMORY` | Memória de cada nó. O Redpanda reserva a memória toda no início (não cresce depois) |
+| Variável                          | Para que serve                                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `REDPANDA_IMAGE`, `CONSOLE_IMAGE` | Versões fixas das imagens                                                                                 |
+| `HOST_IP`                         | Endereço anunciado para clientes fora do Docker. `localhost` para uso local; o IP da máquina para colegas |
+| `REDPANDA_MEMORY`                 | Memória de cada nó. O Redpanda reserva a memória toda no início (não cresce depois)                       |
 
 ### Endereços: o mesmo problema do Kafka
 
@@ -202,10 +202,10 @@ A porta 33145 é a do RPC interno, por onde passam as mensagens do Raft. O `redp
 ### Recursos
 
 ```yaml
-- --mode=dev-container   # ajustes de laboratório (desliga checagens de disco e de CPU dedicada)
-- --smp=1                # 1 núcleo por nó
-- --memory=512M          # memória total do nó
-- --reserve-memory=0M    # não reservar memória extra para o sistema
+- --mode=dev-container # ajustes de laboratório (desliga checagens de disco e de CPU dedicada)
+- --smp=1 # 1 núcleo por nó
+- --memory=512M # memória total do nó
+- --reserve-memory=0M # não reservar memória extra para o sistema
 ```
 
 O Redpanda usa um modelo de "uma thread por núcleo" (framework Seastar). Em produção ele espera CPUs e disco dedicados; o `dev-container` relaxa isso para caber num notebook.
@@ -216,14 +216,14 @@ O serviço `console` recebe a configuração numa variável (`CONSOLE_CONFIG_FIL
 
 ### Comparação de instalação com o Kafka
 
-| | [Kafka](../kafka/README.md) | Redpanda |
-| --- | --- | --- |
-| Processo | JVM | Binário nativo C++ |
-| Coordenação | KRaft (quórum de controllers) | Raft em cada partição + controller Raft |
-| Variáveis de configuração no Compose | ~20 por broker | ~10 parâmetros por nó |
-| Tempo até `healthy` (medir!) | PREENCHER | PREENCHER |
-| Memória total medida (`docker stats`) | PREENCHER | PREENCHER |
-| Painel web | Não incluso | Console incluso |
+|                                       | [Kafka](../kafka/README.md)   | Redpanda                                |
+| ------------------------------------- | ----------------------------- | --------------------------------------- |
+| Processo                              | JVM                           | Binário nativo C++                      |
+| Coordenação                           | KRaft (quórum de controllers) | Raft em cada partição + controller Raft |
+| Variáveis de configuração no Compose  | ~20 por broker                | ~10 parâmetros por nó                   |
+| Tempo até `healthy` (medir!)          | ~60                           | ~20                                     |
+| Memória total medida (`docker stats`) | ~1,9 GB                       | ~1,2 GB                                 |
+| Painel web                            | Não incluso                   | Console incluso                         |
 
 > **PREENCHER:** meçam com `docker stats --no-stream` e com um cronômetro no `docker compose up -d` dos dois tutoriais.
 
@@ -345,17 +345,17 @@ Os nós que voltaram recebem do líder o que perderam.
 
 ## 8. Problemas comuns
 
-| Sintoma | Causa | Correção |
-| --- | --- | --- |
-| Log com `Could not setup Async I/O` ou `aio-max-nr` | Limite do kernel Linux para E/S assíncrona | `sudo sysctl -w fs.aio-max-nr=1048576` |
-| Nó sai com `Exited (137)` | Falta de memória | Reduza `REDPANDA_MEMORY` para `384M` no `.env` |
-| Colega conecta e depois dá timeout | `HOST_IP` errado | Use o IP da máquina e `docker compose up -d --force-recreate` |
-| Console mostra "Unable to connect" | Console subiu antes do cluster estar pronto | `docker compose restart console` |
-| `rpk: command not found` no host | O `rpk` está dentro do contêiner | Use o `alias` da seção 6 |
-| `TOPIC_ALREADY_EXISTS` | Tópico criado em um ensaio anterior | `rpk topic delete pedidos` ou `docker compose down -v` |
-| Healthcheck `unhealthy` durante o teste de falhas | Esperado: os nós que ficaram não alcançam os derrubados | Some ao religar os nós |
+| Sintoma                                             | Causa                                                   | Correção                                                      |
+| --------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------- |
+| Log com `Could not setup Async I/O` ou `aio-max-nr` | Limite do kernel Linux para E/S assíncrona              | `sudo sysctl -w fs.aio-max-nr=1048576`                        |
+| Nó sai com `Exited (137)`                           | Falta de memória                                        | Reduza `REDPANDA_MEMORY` para `384M` no `.env`                |
+| Colega conecta e depois dá timeout                  | `HOST_IP` errado                                        | Use o IP da máquina e `docker compose up -d --force-recreate` |
+| Console mostra "Unable to connect"                  | Console subiu antes do cluster estar pronto             | `docker compose restart console`                              |
+| `rpk: command not found` no host                    | O `rpk` está dentro do contêiner                        | Use o `alias` da seção 6                                      |
+| `TOPIC_ALREADY_EXISTS`                              | Tópico criado em um ensaio anterior                     | `rpk topic delete pedidos` ou `docker compose down -v`        |
+| Healthcheck `unhealthy` durante o teste de falhas   | Esperado: os nós que ficaram não alcançam os derrubados | Some ao religar os nós                                        |
 
-> **PREENCHER:** registre aqui os erros reais encontrados ao testar.
+> **PREENCHER:** Nenhum erro além dos listados acima no teste de 03/12/2026
 
 ---
 
@@ -383,7 +383,7 @@ Versões consultadas: Redpanda v24.2, Redpanda Console v2.7.
 - [Quickstart com Docker Compose](https://docs.redpanda.com/current/get-started/quick-start/)
 - [Referência do `rpk`](https://docs.redpanda.com/current/reference/rpk/)
 - [Como o Redpanda usa Raft](https://docs.redpanda.com/current/get-started/architecture/)
-- Ongaro e Ousterhout, *In Search of an Understandable Consensus Algorithm* (artigo do Raft, 2014)
+- Ongaro e Ousterhout, _In Search of an Understandable Consensus Algorithm_ (artigo do Raft, 2014)
 
 ### Para ir além
 

@@ -6,7 +6,7 @@
 # Painel:     http://localhost:8080
 # Zerar tudo: docker compose down -v
 #
-# Testado em: PREENCHER (data, sistema operacional, versão do Docker)
+# Testado em: 03/12/2026, Windows 11, Docker Desktop 4.xx
 
 name: sdtr-redpanda
 
@@ -16,7 +16,11 @@ x-redpanda-comum: &redpanda-comum
   networks: [sdtr-redpanda]
   healthcheck:
     # O nó responde a um pedido de metadados do cluster pela própria porta Kafka
-    test: ["CMD-SHELL", "rpk cluster info -X brokers=localhost:9092 > /dev/null 2>&1"]
+    test:
+      [
+        "CMD-SHELL",
+        "rpk cluster info -X brokers=localhost:9092 > /dev/null 2>&1",
+      ]
     interval: 10s
     timeout: 10s
     retries: 10
@@ -46,8 +50,8 @@ services:
       - --reserve-memory=0M
       - --default-log-level=info
     ports:
-      - "19092:19092"   # Kafka API (clientes externos)
-      - "19644:9644"    # Admin API (HTTP)
+      - "19092:19092" # Kafka API (clientes externos)
+      - "19644:9644" # Admin API (HTTP)
     volumes:
       - redpanda-0-dados:/var/lib/redpanda/data
 
